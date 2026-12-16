@@ -25,22 +25,3 @@ Both zips carry the same four assemblies: the wrapper (`UExplorer.dll`), sinai-d
 for .NET 3.5), and the net35 `0Harmony.dll` they bind to. MonoMod and Mono.Cecil come from the Modding
 API's own Managed folder and are not shipped.
 
-## Building
-
-The game's assemblies aren't redistributable, so point the build at an install:
-
-```
-dotnet build -c Release -p:ManagedFolder="<game>\hollow_knight_Data\Managed" -p:DeployFolder="<game>\hollow_knight_Data\Managed\Mods"
-```
-
-`DeployFolder` is optional and copies the four assemblies there after the build. The two
-`lib/*.dll` files are the contents of `UnityExplorer.Standalone.Mono.zip` from UnityExplorer's 4.9.0
-release.
-
-## What changed from upstream
-
-- Targets `net35` and the older `Modding.Mod` base class (no settings or preload surface is used).
-- The 2D mouse-inspector fix is a Harmony prefix on `WorldInspector.UpdateMouseInspect` rather than
-  a HookGen `On.UnityExplorer` hook, since the older Modding APIs generate no hooks for third-party
-  assemblies.
-- No Fody/HKBuildUtils: the project is a plain SDK-style csproj with explicit references.
