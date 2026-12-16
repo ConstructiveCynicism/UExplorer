@@ -1,0 +1,8 @@
+<Project>
+  <!-- Copy to GamePath.props (gitignored) and point at one install. -->
+  <PropertyGroup>
+    <ManagedFolder>C:\Program Files (x86)\Steam\steamapps\common\Hollow Knight\hollow_knight_Data\Managed</ManagedFolder>
+    <!-- 1.2.2.1: ...\Managed\Mods   1.3.1.5: ...\Managed\Mods\Unity Explorer -->
+    <DeployFolder>$(ManagedFolder)\Mods</DeployFolder>
+  </PropertyGroup>
+</Project>

@@ -1,46 +1,60 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  Build against one Hollow Knight install at a time:
+    dotnet build -c Release -p:ManagedFolder="<game>\hollow_knight_Data\Managed" -p:DeployFolder="<game>\hollow_knight_Data\Managed\Mods"
+  1.2.2.1's Modding API loads mods flat from Managed\Mods; 1.3.1.5's loads them from a subfolder, so
+  pass Managed\Mods\Unity Explorer there. GamePath.props (gitignored) can hold both properties instead.
+  -->
+  <Import Project="GamePath.props" Condition="Exists('GamePath.props')" />
+
   <PropertyGroup>
-    <RootNamespace>UExplorer</RootNamespace>
+    <TargetFramework>net35</TargetFramework>
     <AssemblyName>UExplorer</AssemblyName>
-    <TargetFramework>net472</TargetFramework>
+    <RootNamespace>UExplorer</RootNamespace>
     <Product>UExplorer</Product>
-    <Description>Unity Explorer wrapper</Description>
-    <Copyright>Copyright © jngo102, HKLab 2022</Copyright>
-    <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
+    <Description>Unity Explorer wrapper for the pre-1.4.3.2 Hollow Knight Modding API</Description>
     <Version>1.1.0.0</Version>
-    <ModName>Unity Explorer</ModName>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <NoWarn>$(NoWarn);MSB3270</NoWarn>
   </PropertyGroup>
+
   <ItemGroup>
-    <None Include=".gitignore" />
-    <None Include="ReadMe.md" />
+    <!-- net35 reference assemblies without a 3.5 targeting pack installed. -->
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <!-- The net35 HarmonyX that UnityExplorer 4.9.0 / UniverseLib 1.5.1 bind to by name. Its MonoMod and
+         Mono.Cecil come from the game's own Managed folder (the Modding API ships them), so they are not
+         deployed - see Deploy below. -->
+    <PackageReference Include="HarmonyX" Version="2.9.0" />
   </ItemGroup>
+
   <ItemGroup>
-    <PackageReference Include="Fody" Version="6.6.4">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-    </PackageReference>
-    <PackageReference Include="HarmonyX" Version="2.10.1">
-      
-    </PackageReference>
-    <PackageReference Include="HKBuildUtils" Version="0.5.52">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-    </PackageReference>
-    <Reference Remove="System" />
-    <Reference Include="./References/*.dll">
+    <Reference Include="Assembly-CSharp">
+      <HintPath>$(ManagedFolder)/Assembly-CSharp.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine">
+      <HintPath>$(ManagedFolder)/UnityEngine.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <!-- sinai-dev UnityExplorer 4.9.0, Standalone.Mono (net35) release: shipped alongside this wrapper. -->
+    <Reference Include="UnityExplorer.STANDALONE.Mono">
+      <HintPath>lib/UnityExplorer.STANDALONE.Mono.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="UniverseLib.Mono">
+      <HintPath>lib/UniverseLib.Mono.dll</HintPath>
       <Private>true</Private>
     </Reference>
   </ItemGroup>
 
-  <ItemGroup>
-    <MonoModHook Include="UnityExplorer.STANDALONE.Mono" />
-
-    <ReflectHelper Include="UnityExplorer.STANDALONE.Mono" />
-
-    <MAPIExcludeFiles Include="System" />
-
-    <OutputFiles Include="0Harmony.dll" />
-    <OutputFiles Include="UnityExplorer.STANDALONE.Mono.dll" />
-    <OutputFiles Include="UniverseLib.Mono.dll" />
-  </ItemGroup>
+  <Target Name="Deploy" AfterTargets="Build" Condition="'$(DeployFolder)' != ''">
+    <ItemGroup>
+      <DeployFiles Include="$(OutDir)UExplorer.dll;$(OutDir)UExplorer.pdb;$(OutDir)UnityExplorer.STANDALONE.Mono.dll;$(OutDir)UniverseLib.Mono.dll;$(OutDir)0Harmony.dll" />
+    </ItemGroup>
+    <MakeDir Directories="$(DeployFolder)" />
+    <Copy SourceFiles="@(DeployFiles)" DestinationFolder="$(DeployFolder)" />
+  </Target>
 </Project>

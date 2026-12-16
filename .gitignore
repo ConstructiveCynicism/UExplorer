@@ -467,3 +467,7 @@ Desktop.ini
 Output/
 .vscode/
 References/
+
+# Game-specific paths and the UnityExplorer release binaries (see ReadMe.md)
+GamePath.props
+lib/*.dll
